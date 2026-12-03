@@ -10,6 +10,8 @@ public partial class MainViewModel : ViewModelBase
 
     private readonly Dungeon _dungeon = new();
 
+    public int Steps => _dungeon.Steps;
+
     public ObservableCollection<TileViewModel> Tiles { get; } = [];
 
     public MainViewModel()
@@ -40,6 +42,7 @@ public partial class MainViewModel : ViewModelBase
 
     private void Refresh()
     {
+        OnPropertyChanged(nameof(Steps));
         var view = _dungeon.GetViewport(ViewSize);
 
         for (var y = 0; y < ViewSize; y++)
@@ -51,6 +54,7 @@ public partial class MainViewModel : ViewModelBase
     {
         TileKind.Floor => "floor",
         TileKind.Wall => "wall",
+        TileKind.Finish => "finish",
         _ => "void",
     };
 }

@@ -7,8 +7,8 @@
         x:Class="game.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="game"
-        Width="672"
-        Height="672"
+        Width="528"
+        Height="528"
         Background="Black">
 
 
@@ -23,20 +23,23 @@
         <KeyBinding Gesture="Right" Command="{Binding MoveRightCommand}" />
     </Window.KeyBindings>
 
-    <Viewbox Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None">
-        <ItemsControl ItemsSource="{Binding Tiles}">
-            <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate>
-                    <UniformGrid Rows="11" Columns="11" />
-                </ItemsPanelTemplate>
-            </ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:TileViewModel">
-                    <Image Width="16" Height="16"
-                           Source="{Binding SpriteId, Converter={StaticResource SpriteConverter}}" />
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-    </Viewbox>
-
+    <Panel>
+        <Viewbox Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None">
+            <ItemsControl ItemsSource="{Binding Tiles}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="11" Columns="11" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:TileViewModel">
+                        <Image Width="16" Height="16"
+                            Source="{Binding SpriteId, Converter={StaticResource SpriteConverter}}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </Viewbox>
+        <TextBlock Text="{Binding Steps, StringFormat='Шагов: {0}'}"
+                     Foreground="White" />
+    </Panel>
 </Window>

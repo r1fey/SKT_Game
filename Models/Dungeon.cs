@@ -7,6 +7,7 @@ public enum TileKind
     Void,
     Floor,
     Wall,
+    Finish,
 }
 
 public sealed class Dungeon
@@ -26,7 +27,7 @@ public sealed class Dungeon
         ~~~#........................................#~~~~~
         ~~~#........##########################.######~~~~~
         ~~~#........#~~~~~~~~~~~~~~~~~~~~~~~~#.#~~~~~~~~~~
-        ~~~#........#~~~~~~~~~~~~~~~~~~~~~~~~#.#~~~~~~~~~~
+        ~~~#*.......#~~~~~~~~~~~~~~~~~~~~~~~~#.#~~~~~~~~~~
         ~~~##########~~~~~~~~~~~~~~~~~~~~~~~~#.#~~~~~~~~~~
         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#####.#####~~~~~~
         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#.........#~~~~~~
@@ -74,6 +75,10 @@ public sealed class Dungeon
     public int CenterX { get; private set; }
     public int CenterY { get; private set; }
 
+    public int Steps {get; private set;}
+
+    public bool IsFinished => this[CenterX, CenterY] == TileKind.Finish;
+
     public Dungeon()
     {
         var lines = Map.Split('\n');
@@ -91,12 +96,14 @@ public sealed class Dungeon
             {
                 '#' => TileKind.Wall,
                 '.' => TileKind.Floor,
+                '*' => TileKind.Finish,
                 _ => TileKind.Void,
             };
         }
 
         CenterX = Width / 2;
         CenterY = Height / 2;
+        Steps = 0;
     }
 
     public TileKind this[int x, int y] =>
@@ -116,7 +123,11 @@ public sealed class Dungeon
 
     public void MoveCenter(int dx, int dy)
     {
-        CenterX = Math.Clamp(CenterX + dx, 0, Width - 1);
-        CenterY = Math.Clamp(CenterY + dy, 0, Height - 1);
+        int NewX = Math.Clamp(CenterX + dx, 0, Width - 1);
+        int NewY = Math.Clamp(CenterY + dy, 0, Height - 1);
+        if(_tiles[NewX, NewY] is not (TileKind.Floor or TileKind.Finish)) return;
+        CenterX = NewX;
+        CenterY = NewY;
+        ++Steps;
     }
 }
