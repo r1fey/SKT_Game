@@ -1,9 +1,56 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+using System.Collections.ObjectModel;
+using CommunityToolkit.Mvvm.Input;
+using game.Models;
 
 namespace game.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
-    [ObservableProperty]
-    public partial string Greeting { get; set; } = "Welcome to Avalonia!";
+    public const int ViewSize = 11;
+
+    private readonly Dungeon _dungeon = new();
+
+    public ObservableCollection<TileViewModel> Tiles { get; } = [];
+
+    public MainViewModel()
+    {
+        for (var i = 0; i < ViewSize * ViewSize; i++)
+            Tiles.Add(new TileViewModel());
+
+        Refresh();
+    }
+
+    [RelayCommand]
+    private void MoveUp() => Move(0, -1);
+
+    [RelayCommand]
+    private void MoveDown() => Move(0, 1);
+
+    [RelayCommand]
+    private void MoveLeft() => Move(-1, 0);
+
+    [RelayCommand]
+    private void MoveRight() => Move(1, 0);
+
+    private void Move(int dx, int dy)
+    {
+        _dungeon.MoveCenter(dx, dy);
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        var view = _dungeon.GetViewport(ViewSize);
+
+        for (var y = 0; y < ViewSize; y++)
+        for (var x = 0; x < ViewSize; x++)
+            Tiles[y * ViewSize + x].SpriteId = SpriteIdFor(view[x, y]);
+    }
+
+    private static string SpriteIdFor(TileKind kind) => kind switch
+    {
+        TileKind.Floor => "floor",
+        TileKind.Wall => "wall",
+        _ => "void",
+    };
 }
