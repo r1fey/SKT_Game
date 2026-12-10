@@ -43,16 +43,16 @@ public partial class MainViewModel : ViewModelBase
     private void Refresh()
     {
         OnPropertyChanged(nameof(Steps));
-        var view = _dungeon.GetViewport(ViewSize);
+        var (view, index) = _dungeon.GetViewport(ViewSize);
 
         for (var y = 0; y < ViewSize; y++)
         for (var x = 0; x < ViewSize; x++)
-            Tiles[y * ViewSize + x].SpriteId = SpriteIdFor(view[x, y]);
+            Tiles[y * ViewSize + x].SpriteId = SpriteIdFor(view[x, y], index[x, y]);
     }
 
-    private static string SpriteIdFor(TileKind kind) => kind switch
+    private static string SpriteIdFor(TileKind kind, int index) => kind switch
     {
-        TileKind.Floor => "floor",
+        TileKind.Floor => $"floor_{index % 3}",
         TileKind.Wall => "wall",
         TileKind.Finish => "finish",
         _ => "void",

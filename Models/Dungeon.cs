@@ -109,16 +109,22 @@ public sealed class Dungeon
     public TileKind this[int x, int y] =>
         x >= 0 && x < Width && y >= 0 && y < Height ? _tiles[x, y] : TileKind.Void;
 
-    public TileKind[,] GetViewport(int size)
+    public (TileKind[,], int[,]) GetViewport(int size)
     {
         var half = size / 2;
         var view = new TileKind[size, size];
+        var index = new int[size, size];
 
         for (var y = 0; y < size; y++)
+        {
         for (var x = 0; x < size; x++)
+            {
             view[x, y] = this[CenterX - half + x, CenterY - half + y];
+            index[x, y] = CenterX - half + x + CenterY - half + y;
+            }
+        }
 
-        return view;
+        return (view, index);
     }
 
     public void MoveCenter(int dx, int dy)
