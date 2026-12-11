@@ -17,10 +17,10 @@
     </Window.Resources>
 
     <Window.KeyBindings>
-        <KeyBinding Gesture="Up" Command="{Binding MoveUpCommand}" />
-        <KeyBinding Gesture="Down" Command="{Binding MoveDownCommand}" />
-        <KeyBinding Gesture="Left" Command="{Binding MoveLeftCommand}" />
-        <KeyBinding Gesture="Right" Command="{Binding MoveRightCommand}" />
+        <KeyBinding Gesture="Up" Command="{Binding MoveUp}" />
+        <KeyBinding Gesture="Down" Command="{Binding MoveDown}" />
+        <KeyBinding Gesture="Left" Command="{Binding MoveLeft}" />
+        <KeyBinding Gesture="Right" Command="{Binding MoveRight}" />
     </Window.KeyBindings>
 
     <Panel>

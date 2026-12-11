@@ -1,9 +1,14 @@
-using CommunityToolkit.Mvvm.ComponentModel;
+using ReactiveUI;
 
 namespace game.ViewModels;
 
-public partial class TileViewModel : ViewModelBase
+public class TileViewModel : ViewModelBase
 {
-    [ObservableProperty]
-    public partial string SpriteId { get; set; } = "void";
+    private string _spriteId = "void";
+
+    public string SpriteId
+    {
+        get => _spriteId;
+        set => this.RaiseAndSetIfChanged(ref _spriteId, value);
+    }
 }

@@ -1,5 +1,3 @@
-using System;
-
 namespace game.Models;
 
 public enum TileKind
@@ -75,8 +73,6 @@ public sealed class Dungeon
     public int CenterX { get; private set; }
     public int CenterY { get; private set; }
 
-    public int Steps {get; private set;}
-
     public bool IsFinished => this[CenterX, CenterY] == TileKind.Finish;
 
     public Dungeon()
@@ -103,7 +99,6 @@ public sealed class Dungeon
 
         CenterX = Width / 2;
         CenterY = Height / 2;
-        Steps = 0;
     }
 
     public TileKind this[int x, int y] =>
@@ -121,13 +116,15 @@ public sealed class Dungeon
         return view;
     }
 
-    public void MoveCenter(int dx, int dy)
+    public bool MoveCenter(int dx, int dy)
     {
-        int NewX = Math.Clamp(CenterX + dx, 0, Width - 1);
-        int NewY = Math.Clamp(CenterY + dy, 0, Height - 1);
-        if(_tiles[NewX, NewY] is not (TileKind.Floor or TileKind.Finish)) return;
-        CenterX = NewX;
-        CenterY = NewY;
-        ++Steps;
+        var newX = CenterX + dx;
+        var newY = CenterY + dy;
+
+        if (this[newX, newY] is not (TileKind.Floor or TileKind.Finish)) return false;
+
+        CenterX = newX;
+        CenterY = newY;
+        return true;
     }
 }

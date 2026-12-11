@@ -1,48 +1,57 @@
 using System.Collections.ObjectModel;
-using CommunityToolkit.Mvvm.Input;
+using System.Reactive;
+using System.Reactive.Linq;
 using game.Models;
+using ReactiveUI;
 
 namespace game.ViewModels;
 
-public partial class MainViewModel : ViewModelBase
+public class MainViewModel : ViewModelBase
 {
     public const int ViewSize = 11;
 
     private readonly Dungeon _dungeon = new();
+    private readonly ObservableAsPropertyHelper<int> _steps;
 
-    public int Steps => _dungeon.Steps;
+    public int Steps => _steps.Value;
 
     public ObservableCollection<TileViewModel> Tiles { get; } = [];
+
+    public ReactiveCommand<Unit, bool> MoveUp { get; }
+    public ReactiveCommand<Unit, bool> MoveDown { get; }
+    public ReactiveCommand<Unit, bool> MoveLeft { get; }
+    public ReactiveCommand<Unit, bool> MoveRight { get; }
 
     public MainViewModel()
     {
         for (var i = 0; i < ViewSize * ViewSize; i++)
             Tiles.Add(new TileViewModel());
 
+        MoveUp = ReactiveCommand.Create(() => Move(0, -1));
+        MoveDown = ReactiveCommand.Create(() => Move(0, 1));
+        MoveLeft = ReactiveCommand.Create(() => Move(-1, 0));
+        MoveRight = ReactiveCommand.Create(() => Move(1, 0));
+
+        _steps = Observable
+            .Merge(MoveUp, MoveDown, MoveLeft, MoveRight)
+            .Where(moved => moved)
+            .Scan(0, (count, _) => count + 1)
+            .ToProperty(this, x => x.Steps, initialValue: 0);
+
+
         Refresh();
     }
 
-    [RelayCommand]
-    private void MoveUp() => Move(0, -1);
-
-    [RelayCommand]
-    private void MoveDown() => Move(0, 1);
-
-    [RelayCommand]
-    private void MoveLeft() => Move(-1, 0);
-
-    [RelayCommand]
-    private void MoveRight() => Move(1, 0);
-
-    private void Move(int dx, int dy)
+    private bool Move(int dx, int dy)
     {
-        _dungeon.MoveCenter(dx, dy);
+        if (!_dungeon.MoveCenter(dx, dy)) return false;
+
         Refresh();
+        return true;
     }
 
     private void Refresh()
     {
-        OnPropertyChanged(nameof(Steps));
         var view = _dungeon.GetViewport(ViewSize);
 
         for (var y = 0; y < ViewSize; y++)
