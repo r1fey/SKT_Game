@@ -61,9 +61,9 @@ public class MainViewModel : ViewModelBase
 
     private static string SpriteIdFor(TileKind kind, int index) => kind switch
     {
-        TileKind.Floor => $"floor_{index % 3}",
-        TileKind.Wall => "wall",
-        TileKind.Finish => "finish",
+        TileKind.Floor => $"floors/floor_{index}",
+        TileKind.Wall => "walls/wall_MB",
+        TileKind.Finish => "floors/floor_finish",
         _ => "void",
     };
 }

@@ -112,10 +112,16 @@ public sealed class Dungeon
 
         for (var y = 0; y < size; y++)
         {
-        for (var x = 0; x < size; x++)
+            for (var x = 0; x < size; x++)
             {
-            view[x, y] = this[CenterX - half + x, CenterY - half + y];
-            index[x, y] = CenterX - half + x + CenterY - half + y;
+                int map_x = CenterX - half + x;
+                int map_y = CenterY - half + y;
+                view[x, y] = this[map_x, map_y];
+                index[x, y] = view[x, y] switch
+                {
+                    TileKind.Floor => ((map_x) ^ (map_y)) % 3 + 1,
+                    _ => 0,
+                };
             }
         }
 
