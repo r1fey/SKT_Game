@@ -52,18 +52,19 @@ public class MainViewModel : ViewModelBase
 
     private void Refresh()
     {
-        var (view, index) = _dungeon.GetViewport(ViewSize);
+        var half = ViewSize / 2;
 
         for (var y = 0; y < ViewSize; y++)
-        for (var x = 0; x < ViewSize; x++)
-            Tiles[y * ViewSize + x].SpriteId = SpriteIdFor(view[x, y], index[x, y]);
-    }
+        {
+            for (var x = 0; x < ViewSize; x++)
+            {
+                var mapX = _dungeon.CenterX - half + x;
+                var mapY = _dungeon.CenterY - half + y;
+                var tile = Tiles[y * ViewSize + x];
 
-    private static string SpriteIdFor(TileKind kind, int index) => kind switch
-    {
-        TileKind.Floor => $"floors/floor_{index}",
-        TileKind.Wall => "walls/wall_MB",
-        TileKind.Finish => "floors/floor_finish",
-        _ => "void",
-    };
+                tile.Layers = TileSprites.Back(_dungeon, mapX, mapY);
+                tile.FrontSprite = TileSprites.Front(_dungeon, mapX, mapY);
+            }
+        }
+    }
 }
