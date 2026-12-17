@@ -9,7 +9,9 @@
         Title="game"
         Width="528"
         Height="528"
-        Background="Black">
+        Background="Black"
+        FontFamily="avares://game/Assets/fonts#pixel"
+        RenderOptions.TextRenderingMode="Alias">
 
 
     <Window.Resources>
@@ -21,11 +23,39 @@
         <KeyBinding Gesture="Down" Command="{Binding MoveDown}" />
         <KeyBinding Gesture="Left" Command="{Binding MoveLeft}" />
         <KeyBinding Gesture="Right" Command="{Binding MoveRight}" />
+        <KeyBinding Gesture="Escape" Command="{Binding ToggleMenu}" />
     </Window.KeyBindings>
+    
+    <Window.Styles>
+        <Style Selector="Button.menu">
+            <Setter Property="Width" Value="192" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Panel>
+                        <Image x:Name="Bg" Stretch="Fill"
+                               RenderOptions.BitmapInterpolationMode="None" />
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                    </Panel>
+                </ControlTemplate>
+            </Setter>
+        </Style>
+
+        <Style Selector="Button.menu /template/ Image#Bg">
+            <Setter Property="Source" Value="avares://game/Assets/ui/button1.png" />
+        </Style>
+        <Style Selector="Button.menu:pointerover /template/ Image#Bg">
+            <Setter Property="Source" Value="avares://game/Assets/ui/button2.png" />
+        </Style>
+    </Window.Styles>
 
     <Panel>
         <Viewbox Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None">
             <Panel Width="176" Height="176" ClipToBounds="True">
+                
                 <!-- пол и стены -->
                 <ItemsControl ItemsSource="{Binding Tiles}">
                     <ItemsControl.ItemsPanel>
@@ -51,11 +81,13 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+                
                 <!-- заглушка персонажа -->
                 <Canvas>
                     <Image Width="32" Height="32" Canvas.Left="73" Canvas.Top="62"
                            Source="avares://game/Assets/char/chesnok_afk1.png" />
                 </Canvas>
+                
                 <!-- стены поверх персонажа -->
                 <ItemsControl ItemsSource="{Binding Tiles}">
                     <ItemsControl.ItemsPanel>
@@ -73,6 +105,16 @@
             </Panel>
         </Viewbox>
         <TextBlock Text="{Binding Steps, StringFormat='Шагов: {0}'}"
-                     Foreground="White" />
+                   Foreground="White" 
+                   Margin="4 4 0 0"/>
+        
+        <!-- меню -->
+        <Border IsVisible="{Binding IsMenuOpen}" Background="#B0000000">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+                <Button Classes="menu" Content="Продолжить" Command="{Binding ToggleMenu}" />
+                <Button Classes="menu" Content="Начать заново" Command="{Binding Restart}" />
+                <Button Classes="menu" Content="Выйти" Command="{Binding Exit}" />
+            </StackPanel>
+        </Border>
     </Panel>
 </Window>

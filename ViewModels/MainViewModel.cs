@@ -1,3 +1,4 @@
+using System;
 using System.Collections.ObjectModel;
 using System.Reactive;
 using System.Reactive.Linq;
@@ -10,10 +11,21 @@ public class MainViewModel : ViewModelBase
 {
     public const int ViewSize = 11;
 
-    private readonly Dungeon _dungeon = new();
-    private readonly ObservableAsPropertyHelper<int> _steps;
+    private Dungeon _dungeon = new();
+    private int _steps;
+    private bool _isMenuOpen;
 
-    public int Steps => _steps.Value;
+    public int Steps
+    {
+        get => _steps;
+        private set => this.RaiseAndSetIfChanged(ref _steps, value);
+    }
+
+    public bool IsMenuOpen
+    {
+        get => _isMenuOpen;
+        private set => this.RaiseAndSetIfChanged(ref _isMenuOpen, value);
+    }
 
     public ObservableCollection<TileViewModel> Tiles { get; } = [];
 
@@ -22,7 +34,11 @@ public class MainViewModel : ViewModelBase
     public ReactiveCommand<Unit, bool> MoveLeft { get; }
     public ReactiveCommand<Unit, bool> MoveRight { get; }
 
-    public MainViewModel()
+    public ReactiveCommand<Unit, Unit> ToggleMenu { get; }
+    public ReactiveCommand<Unit, Unit> Restart { get; }
+    public ReactiveCommand<Unit, Unit> Exit { get; }
+
+    public MainViewModel(Action? exit = null)
     {
         for (var i = 0; i < ViewSize * ViewSize; i++)
             Tiles.Add(new TileViewModel());
@@ -32,20 +48,24 @@ public class MainViewModel : ViewModelBase
         MoveLeft = ReactiveCommand.Create(() => Move(-1, 0));
         MoveRight = ReactiveCommand.Create(() => Move(1, 0));
 
-        _steps = Observable
-            .Merge(MoveUp, MoveDown, MoveLeft, MoveRight)
-            .Where(moved => moved)
-            .Scan(0, (count, _) => count + 1)
-            .ToProperty(this, x => x.Steps, initialValue: 0);
+        ToggleMenu = ReactiveCommand.Create(() => { IsMenuOpen = !IsMenuOpen; });
+        Restart = ReactiveCommand.Create(() => { });
+        Exit = ReactiveCommand.Create(() => exit?.Invoke());
 
+        var moved = Observable
+            .Merge(MoveUp, MoveDown, MoveLeft, MoveRight)
+            .Where(m => m)
+            .Select(_ => Unit.Default);
 
         Refresh();
     }
 
     private bool Move(int dx, int dy)
     {
+        if (IsMenuOpen) return false;
         if (!_dungeon.MoveCenter(dx, dy)) return false;
 
+        Steps++;
         Refresh();
         return true;
     }
