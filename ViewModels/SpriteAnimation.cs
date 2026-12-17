@@ -6,6 +6,7 @@ namespace game.ViewModels;
 public sealed record SpriteAnimation(string Prefix, int Frames, double Fps)
 {
     public static readonly SpriteAnimation CharacterIdle = new("char/chesnok_afk", 8, 8);
+    public static readonly SpriteAnimation CharacterRun = new("char/chesnok_run", 8, 8);
 
     public TimeSpan FrameDuration => TimeSpan.FromSeconds(1 / Fps);
 
