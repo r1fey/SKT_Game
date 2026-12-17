@@ -82,10 +82,10 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 
-                <!-- заглушка персонажа -->
+                <!-- персонаж -->
                 <Canvas>
                     <Image Width="32" Height="32" Canvas.Left="73" Canvas.Top="62"
-                           Source="avares://game/Assets/char/chesnok_afk1.png" />
+                           Source="{Binding CharacterSprite, Converter={StaticResource SpriteConverter}}" />
                 </Canvas>
                 
                 <!-- стены поверх персонажа -->

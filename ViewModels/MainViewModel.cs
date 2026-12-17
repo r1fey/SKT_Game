@@ -15,6 +15,8 @@ public class MainViewModel : ViewModelBase
     private int _steps;
     private bool _isMenuOpen;
 
+    private readonly ObservableAsPropertyHelper<string> _characterSprite;
+
     public int Steps
     {
         get => _steps;
@@ -26,6 +28,8 @@ public class MainViewModel : ViewModelBase
         get => _isMenuOpen;
         private set => this.RaiseAndSetIfChanged(ref _isMenuOpen, value);
     }
+
+    public string CharacterSprite => _characterSprite.Value;
 
     public ObservableCollection<TileViewModel> Tiles { get; } = [];
 
@@ -56,6 +60,12 @@ public class MainViewModel : ViewModelBase
             .Merge(MoveUp, MoveDown, MoveLeft, MoveRight)
             .Where(m => m)
             .Select(_ => Unit.Default);
+
+        var idle = SpriteAnimation.CharacterIdle;
+        _characterSprite = Observable
+            .Interval(idle.FrameDuration, RxApp.MainThreadScheduler)
+            .Select(idle.Frame)
+            .ToProperty(this, nameof(CharacterSprite), idle.Frame(0));
 
         Refresh();
     }
