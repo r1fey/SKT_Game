@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
 using System.Reactive.Linq;
 using game.Models;
@@ -11,9 +12,16 @@ public class MainViewModel : ViewModelBase
 {
     public const int ViewSize = 11;
 
-    private Dungeon _dungeon = new();
+    private Dungeon _dungeon;
+    private int _levelIndex;
+    private int _shortestPath;
+
     private int _steps;
     private bool _isMenuOpen;
+    private bool _isLevelComplete;
+    private int _resultLevel;
+    private int _resultSteps;
+    private int _resultShortest;
 
     private readonly ObservableAsPropertyHelper<string> _characterSprite;
 
@@ -29,6 +37,31 @@ public class MainViewModel : ViewModelBase
         private set => this.RaiseAndSetIfChanged(ref _isMenuOpen, value);
     }
 
+    public bool IsLevelComplete
+    {
+        get => _isLevelComplete;
+        private set => this.RaiseAndSetIfChanged(ref _isLevelComplete, value);
+    }
+
+    // итоги пройденного уровня, застывают на экране между уровнями
+    public int ResultLevel
+    {
+        get => _resultLevel;
+        private set => this.RaiseAndSetIfChanged(ref _resultLevel, value);
+    }
+
+    public int ResultSteps
+    {
+        get => _resultSteps;
+        private set => this.RaiseAndSetIfChanged(ref _resultSteps, value);
+    }
+
+    public int ResultShortest
+    {
+        get => _resultShortest;
+        private set => this.RaiseAndSetIfChanged(ref _resultShortest, value);
+    }
+
     public string CharacterSprite => _characterSprite.Value;
 
     public ObservableCollection<TileViewModel> Tiles { get; } = [];
@@ -39,6 +72,7 @@ public class MainViewModel : ViewModelBase
     public ReactiveCommand<Unit, bool> MoveRight { get; }
 
     public ReactiveCommand<Unit, Unit> ToggleMenu { get; }
+    public ReactiveCommand<Unit, Unit> Next { get; }
     public ReactiveCommand<Unit, Unit> Restart { get; }
     public ReactiveCommand<Unit, Unit> Exit { get; }
 
@@ -52,8 +86,23 @@ public class MainViewModel : ViewModelBase
         MoveLeft = ReactiveCommand.Create(() => Move(-1, 0));
         MoveRight = ReactiveCommand.Create(() => Move(1, 0));
 
-        ToggleMenu = ReactiveCommand.Create(() => { IsMenuOpen = !IsMenuOpen; });
-        Restart = ReactiveCommand.Create(() => { });
+        ToggleMenu = ReactiveCommand.Create(() =>
+        {
+            if (!IsLevelComplete) IsMenuOpen = !IsMenuOpen;
+        });
+
+        Next = ReactiveCommand.Create(() =>
+        {
+            IsLevelComplete = false;
+            LoadLevel((_levelIndex + 1) % Levels.Count);
+        });
+
+        Restart = ReactiveCommand.Create(() =>
+        {
+            IsMenuOpen = false;
+            LoadLevel(_levelIndex);
+        });
+
         Exit = ReactiveCommand.Create(() => exit?.Invoke());
 
         var moved = Observable
@@ -67,16 +116,36 @@ public class MainViewModel : ViewModelBase
             .Select(idle.Frame)
             .ToProperty(this, nameof(CharacterSprite), idle.Frame(0));
 
+        LoadLevel(0);
+    }
+
+    [MemberNotNull(nameof(_dungeon))]
+    private void LoadLevel(int index)
+    {
+        _levelIndex = index;
+        _dungeon = Levels.Load(index);
+        _shortestPath = _dungeon.ShortestPath();
+
+        Steps = 0;
         Refresh();
     }
 
     private bool Move(int dx, int dy)
     {
-        if (IsMenuOpen) return false;
+        if (IsMenuOpen || IsLevelComplete) return false;
         if (!_dungeon.MoveCenter(dx, dy)) return false;
 
         Steps++;
         Refresh();
+
+        if (_dungeon.IsFinished)
+        {
+            ResultLevel = _levelIndex + 1;
+            ResultSteps = Steps;
+            ResultShortest = _shortestPath;
+            IsLevelComplete = true;
+        }
+
         return true;
     }
 

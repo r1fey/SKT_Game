@@ -116,5 +116,18 @@
                 <Button Classes="menu" Content="Выйти" Command="{Binding Exit}" />
             </StackPanel>
         </Border>
+
+        <!-- итоги пройденного уровня -->
+        <Border IsVisible="{Binding IsLevelComplete}" Background="#B0000000">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8">
+                <TextBlock Text="{Binding ResultLevel, StringFormat='Уровень {0} пройден'}"
+                           Foreground="White" HorizontalAlignment="Center" Margin="0 0 0 8" />
+                <TextBlock Text="{Binding ResultSteps, StringFormat='Твои шаги: {0}'}"
+                           Foreground="White" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding ResultShortest, StringFormat='Кратчайший путь: {0}'}"
+                           Foreground="White" HorizontalAlignment="Center" Margin="0 0 0 8" />
+                <Button Classes="menu" Content="Дальше" Command="{Binding Next}" />
+            </StackPanel>
+        </Border>
     </Panel>
 </Window>
