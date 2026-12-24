@@ -50,6 +50,10 @@
         <Style Selector="Button.menu:pointerover /template/ Image#Bg">
             <Setter Property="Source" Value="avares://game/Assets/ui/button2.png" />
         </Style>
+        
+        <Style Selector="Image.flipped">
+            <Setter Property="RenderTransform" Value="scaleX(-1)" />
+        </Style>
     </Window.Styles>
 
     <Panel>
@@ -85,6 +89,7 @@
                 <!-- персонаж -->
                 <Canvas>
                     <Image Width="32" Height="32" Canvas.Left="73" Canvas.Top="62"
+                           Classes.flipped="{Binding FacingLeft}"
                            Source="{Binding CharacterSprite, Converter={StaticResource SpriteConverter}}" />
                 </Canvas>
                 

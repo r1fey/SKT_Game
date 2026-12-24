@@ -22,6 +22,7 @@ public class MainViewModel : ViewModelBase
     private int _resultLevel;
     private int _resultSteps;
     private int _resultShortest;
+    private bool _facingLeft;
 
     private readonly ObservableAsPropertyHelper<string> _characterSprite;
 
@@ -59,6 +60,11 @@ public class MainViewModel : ViewModelBase
     {
         get => _resultShortest;
         private set => this.RaiseAndSetIfChanged(ref _resultShortest, value);
+    }
+    public bool FacingLeft
+    {
+        get => _facingLeft;
+        private set => this.RaiseAndSetIfChanged(ref _facingLeft, value);
     }
 
     public string CharacterSprite => _characterSprite.Value;
@@ -110,9 +116,19 @@ public class MainViewModel : ViewModelBase
             .Select(_ => Unit.Default);
 
         var idle = SpriteAnimation.CharacterIdle;
-        _characterSprite = Observable
+        var run = SpriteAnimation.CharacterRun;
+
+        var idleFrames = Observable
             .Interval(idle.FrameDuration, RxApp.MainThreadScheduler)
-            .Select(idle.Frame)
+            .Select(idle.Frame);
+
+        _characterSprite = this.WhenAnyValue(x => x.Steps)
+            .Skip(1)
+            .Select(step => Observable.Return(run.Frame(step))
+                    .Concat(Observable.Timer(run.FrameDuration, RxApp.MainThreadScheduler)
+                    .SelectMany(_ => idleFrames)))
+            .StartWith(idleFrames)
+            .Switch()
             .ToProperty(this, nameof(CharacterSprite), idle.Frame(0));
 
         LoadLevel(0);
@@ -132,6 +148,7 @@ public class MainViewModel : ViewModelBase
     private bool Move(int dx, int dy)
     {
         if (IsMenuOpen || IsLevelComplete) return false;
+        if (dx != 0) FacingLeft = dx < 0;
         if (!_dungeon.MoveCenter(dx, dy)) return false;
 
         Steps++;
