@@ -43,7 +43,6 @@ public class MainViewModel : ViewModelBase
         private set => this.RaiseAndSetIfChanged(ref _isLevelComplete, value);
     }
 
-    // итоги пройденного уровня, застывают на экране между уровнями
     public int ResultLevel
     {
         get => _resultLevel;
