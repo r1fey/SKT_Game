@@ -25,7 +25,6 @@ public class MainViewModel : ViewModelBase
     private int? _resultShortest;
     private bool _facingLeft;
 
-    // подписка на фоновый BFS текущего уровня; при смене уровня старый счёт отменяется
     private readonly SerialDisposable _shortestPathRequest = new();
 
     private readonly ObservableAsPropertyHelper<string> _characterSprite;
@@ -61,7 +60,6 @@ public class MainViewModel : ViewModelBase
         private set => this.RaiseAndSetIfChanged(ref _resultSteps, value);
     }
 
-    // null — BFS ещё не досчитал
     public int? ResultShortest
     {
         get => _resultShortest;
@@ -141,9 +139,7 @@ public class MainViewModel : ViewModelBase
             .ToProperty(this, nameof(CharacterSprite), idle.Frame(0));
 
         _resultShortestText = this.WhenAnyValue(x => x.ResultShortest)
-            .Select(moves => moves is null
-                ? "Кратчайший путь: считаю…"
-                : $"Кратчайший путь: {moves}")
+            .Select(moves => $"Кратчайший путь: {moves}")
             .ToProperty(this, nameof(ResultShortestText));
 
         LoadLevel(0);
@@ -158,7 +154,6 @@ public class MainViewModel : ViewModelBase
         _shortestPath = null;
         ResultShortest = null;
 
-        // уровень уже играбелен, эталонный путь досчитается в фоне
         _shortestPathRequest.Disposable = Observable
             .FromAsync(_dungeon.ShortestPathAsync)
             .ObserveOn(RxApp.MainThreadScheduler)
@@ -172,7 +167,6 @@ public class MainViewModel : ViewModelBase
     {
         _shortestPath = moves;
 
-        // уровень могли пройти раньше, чем BFS закончил — дописываем в уже открытый экран итогов
         if (IsLevelComplete) ResultShortest = moves;
     }
 

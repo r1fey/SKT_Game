@@ -6,7 +6,7 @@ namespace game.Models;
 
 public static class Levels
 {
-    private static readonly string[] Files = ["level_01", "level_02", "level_03"];
+    private static readonly string[] Files = ["level_04", "level_01", "level_02", "level_03" ];
 
     public static int Count => Files.Length;
 

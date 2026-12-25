@@ -131,7 +131,7 @@
                            Foreground="White" HorizontalAlignment="Center" />
                 <TextBlock Text="{Binding ResultShortestText}"
                            Foreground="White" HorizontalAlignment="Center" Margin="0 0 0 8" />
-                <Button Classes="menu" Content="Дальше" Command="{Binding Next}" />
+                <Button Classes="menu" Content="Дальше" Command="{Binding Next}" HorizontalAlignment="Center" />
             </StackPanel>
         </Border>
     </Panel>
