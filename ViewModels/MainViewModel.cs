@@ -2,6 +2,7 @@ using System;
 using System.Collections.ObjectModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Reactive;
+using System.Reactive.Disposables;
 using System.Reactive.Linq;
 using game.Models;
 using ReactiveUI;
@@ -14,17 +15,21 @@ public class MainViewModel : ViewModelBase
 
     private Dungeon _dungeon;
     private int _levelIndex;
-    private int _shortestPath;
+    private int? _shortestPath;
 
     private int _steps;
     private bool _isMenuOpen;
     private bool _isLevelComplete;
     private int _resultLevel;
     private int _resultSteps;
-    private int _resultShortest;
+    private int? _resultShortest;
     private bool _facingLeft;
 
+    // подписка на фоновый BFS текущего уровня; при смене уровня старый счёт отменяется
+    private readonly SerialDisposable _shortestPathRequest = new();
+
     private readonly ObservableAsPropertyHelper<string> _characterSprite;
+    private readonly ObservableAsPropertyHelper<string> _resultShortestText;
 
     public int Steps
     {
@@ -56,11 +61,15 @@ public class MainViewModel : ViewModelBase
         private set => this.RaiseAndSetIfChanged(ref _resultSteps, value);
     }
 
-    public int ResultShortest
+    // null — BFS ещё не досчитал
+    public int? ResultShortest
     {
         get => _resultShortest;
         private set => this.RaiseAndSetIfChanged(ref _resultShortest, value);
     }
+
+    public string ResultShortestText => _resultShortestText.Value;
+
     public bool FacingLeft
     {
         get => _facingLeft;
@@ -131,6 +140,12 @@ public class MainViewModel : ViewModelBase
             .Switch()
             .ToProperty(this, nameof(CharacterSprite), idle.Frame(0));
 
+        _resultShortestText = this.WhenAnyValue(x => x.ResultShortest)
+            .Select(moves => moves is null
+                ? "Кратчайший путь: считаю…"
+                : $"Кратчайший путь: {moves}")
+            .ToProperty(this, nameof(ResultShortestText));
+
         LoadLevel(0);
     }
 
@@ -139,10 +154,26 @@ public class MainViewModel : ViewModelBase
     {
         _levelIndex = index;
         _dungeon = Levels.Load(index);
-        _shortestPath = _dungeon.ShortestPath();
+
+        _shortestPath = null;
+        ResultShortest = null;
+
+        // уровень уже играбелен, эталонный путь досчитается в фоне
+        _shortestPathRequest.Disposable = Observable
+            .FromAsync(_dungeon.ShortestPathAsync)
+            .ObserveOn(RxApp.MainThreadScheduler)
+            .Subscribe(OnShortestPath);
 
         Steps = 0;
         Refresh();
+    }
+
+    private void OnShortestPath(int moves)
+    {
+        _shortestPath = moves;
+
+        // уровень могли пройти раньше, чем BFS закончил — дописываем в уже открытый экран итогов
+        if (IsLevelComplete) ResultShortest = moves;
     }
 
     private bool Move(int dx, int dy)

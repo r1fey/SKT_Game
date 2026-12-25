@@ -129,7 +129,7 @@
                            Foreground="White" HorizontalAlignment="Center" Margin="0 0 0 8" />
                 <TextBlock Text="{Binding ResultSteps, StringFormat='Твои шаги: {0}'}"
                            Foreground="White" HorizontalAlignment="Center" />
-                <TextBlock Text="{Binding ResultShortest, StringFormat='Кратчайший путь: {0}'}"
+                <TextBlock Text="{Binding ResultShortestText}"
                            Foreground="White" HorizontalAlignment="Center" Margin="0 0 0 8" />
                 <Button Classes="menu" Content="Дальше" Command="{Binding Next}" />
             </StackPanel>

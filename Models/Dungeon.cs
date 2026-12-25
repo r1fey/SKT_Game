@@ -1,4 +1,6 @@
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace game.Models;
 
@@ -98,8 +100,12 @@ public sealed class Dungeon
         return true;
     }
 
+
+    public Task<int> ShortestPathAsync(CancellationToken token = default) =>
+        Task.Run(() => ShortestPath(token), token);
+
     // Кратчайший путь от старта до выхода в ходах; -1, если выхода нет.
-    public int ShortestPath()
+    public int ShortestPath(CancellationToken token = default)
     {
         var distance = new int[Width, Height];
         var queue = new Queue<(int X, int Y)>();
@@ -109,6 +115,8 @@ public sealed class Dungeon
 
         while (queue.Count > 0)
         {
+            token.ThrowIfCancellationRequested();
+
             var (x, y) = queue.Dequeue();
 
             if (this[x, y] == TileKind.Finish) return distance[x, y] - 1;
